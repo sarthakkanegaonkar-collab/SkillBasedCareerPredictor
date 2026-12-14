@@ -1,0 +1,33 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool libtool-bin libltdl-dev pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev autopoint gettext
+      - name: Python packages
+        run: pip install buildozer==1.6.0 cython setuptools scikit-learn numpy
+      - name: Train model
+        run: python train_model.py
+      - name: Build APK
+        run: yes | buildozer -v android debug
+      - uses: actions/upload-artifact@v6
+        with:
+          name: CareerPathAI-apk
+          path: bin/*.apk
